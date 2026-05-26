@@ -1,0 +1,33 @@
+# Sensitive local files
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+*.crt
+*.cer
+*.log
+*.har
+
+# Local notes and raw diagnostics
+private/
+secrets/
+logs/
+screenshots/
+diagnostics/
+*.local.*
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Archives that may contain raw logs or screenshots
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
