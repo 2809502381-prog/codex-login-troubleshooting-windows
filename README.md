@@ -244,9 +244,9 @@ Codex 桌面端登录结果：<成功 / 失败>
 
 我在整理这份个人记录前，先查了公开资料。公开资料中可以看到：
 
-- [OpenAI Help Center 的 Codex 说明](https://help.openai.com/en/collections/14937394-codex) 可以作为 Codex 使用说明参考。
-- [OpenAI Help Center: Using Codex with your ChatGPT plan](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) 提到使用 Codex 时需要用 ChatGPT 账号登录，并区分 Codex app、CLI、IDE extension、web 等入口。
-- [openai/codex GitHub Issue #14148](https://github.com/openai/codex/issues/14148) 是一个相关登录问题案例：Windows App 点击 “Continue with ChatGPT” 后没有打开默认浏览器，登录挂起。它只能说明存在相近现象，不能证明我的问题与该 issue 是同一根因。
-- GitHub Issues、GitHub Discussions、Release Notes 等适合用来查已知问题，但需要结合版本、系统、客户端类型和精确错误信息判断相关性。
+- [OpenAI Help Center: Codex](https://help.openai.com/en/collections/14937394-codex) 可以作为 Codex 使用说明参考。
+- [Using Codex with your ChatGPT plan](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan) 提到使用 Codex 时需要用 ChatGPT 账号登录，并区分 Codex app、CLI、IDE extension、web 等入口。
+- [openai/codex GitHub Issues](https://github.com/openai/codex/issues) 可以用来查找相关登录问题案例。相关 issue 只能说明存在相近现象，不能证明本案例与某个 issue 是同一根因。
+- GitHub Discussions、Release Notes 等也适合用来查已知问题，但需要结合版本、系统、客户端类型和精确错误信息判断相关性。
 
 这些资料只能作为排障背景，不能证明本案例中的具体做法适用于其他人的环境。
