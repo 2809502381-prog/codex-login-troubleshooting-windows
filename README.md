@@ -85,6 +85,73 @@
 
 这个链路里任何一环不同，都可能让问题看起来像“网络问题”，但实际可能是浏览器、默认应用、账号 session 或回调状态不一致。
 
+## 什么是本案例中的“本地认证环境污染”
+
+这里的“本地认证环境污染”不是指系统中毒，也不是指某个浏览器一定损坏，而是指 Codex 桌面端登录所依赖的本地认证链路中，可能存在配置、缓存或登录状态不一致。
+
+在本案例中，Codex 桌面端登录需要通过浏览器完成 ChatGPT/OpenAI 认证流程。这个流程可能受到以下因素影响：
+
+- Codex 桌面端本地配置；
+- Windows 默认浏览器；
+- 实际被调用的认证浏览器；
+- Edge / Chrome 中不同的 ChatGPT 登录态；
+- 浏览器缓存、cookie、旧 session 或异常验证状态；
+- VPN/代理模式；
+- 桌面端是否能正确接收浏览器认证回调。
+
+当这些状态不一致时，问题可能表现得像网络故障，但实际排查重点可能是本地认证链路状态混乱。更准确地说，本案例可以理解为：
+
+> 本地配置、浏览器缓存/旧登录态、默认浏览器和登录认证回调链路之间状态不一致，导致 Codex 桌面端登录认证流程无法正常闭环。
+
+因此，排障思路不是一开始就重装 Codex 或反复切换 VPN，而是先清理和确认认证链路：
+
+1. 确认 ChatGPT 网页端是否能正常登录。
+2. 确认 Codex 登录时实际调用的浏览器。
+3. 确认 Windows 默认浏览器。
+4. 检查 Edge 和 Chrome 中是否存在旧 session 或异常登录态。
+5. 必要时清理对应浏览器的 ChatGPT/OpenAI 登录状态。
+6. 再重新发起 Codex 桌面端登录。
+7. 最后才检查 VPN、代理、客户端日志和重装方案。
+
+## 最终根因
+
+本案例最终不是单纯 VPN 问题，也不是 OpenAI 账号本身损坏。更准确地说，本案例中的最终根因可以分成两层：
+
+- Codex CLI 登录失败的关键原因：`%USERPROFILE%\.codex\config.toml` 或 `%USERPROFILE%\.codex\.env` 中存在旧配置/污染配置，导致 `codex login --device-auth` 的认证流程无法正常开始。
+- Codex Desktop 登录失败的关键原因：`%LOCALAPPDATA%\OpenAI` 中存在旧缓存/污染缓存。CLI 登录成功后，桌面端仍然失败；重命名该目录后，桌面端重新生成干净缓存并成功登录。
+
+这只能说明本案例中的修复点是本地 Codex 配置和桌面端缓存污染，不能推导为所有 Codex 登录问题的通用根因。
+
+## 最终修复步骤
+
+CLI 修复路径：
+
+1. 备份并禁用 `%USERPROFILE%\.codex\config.toml`。
+2. 备份并禁用 `%USERPROFILE%\.codex\.env`。
+3. 删除 `%USERPROFILE%\.codex\auth.json`。
+4. 重新运行 `codex login --device-auth`。
+
+Desktop 修复路径：
+
+1. 关闭 Codex / OpenAI 相关进程。
+2. 重命名 `%LOCALAPPDATA%\OpenAI`，例如改为 `%LOCALAPPDATA%\OpenAI.bad-before-codex-desktop-login`。
+3. 重新打开 Codex Desktop 并登录。
+
+## 哪些排查不是最终根因
+
+本案例中，下面这些方向都排查过，帮助缩小了范围，但不是最终解决点：
+
+- VPN/代理模式；
+- 浏览器切换；
+- Cookie 或网页端登录态；
+- WinHTTP；
+- DNS；
+- `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`；
+- TUN/虚拟网卡；
+- Node/npm 安装。
+
+这些排查有助于排除问题，但不应被写成最终根因。本案例最终能闭环，是因为先清理了 Codex CLI 的旧配置/污染配置，再清理了桌面端的旧缓存/污染缓存。
+
 ## 我的绕过方法 / 我的排障路径
 
 本案例中的有效排障路径是：
@@ -159,6 +226,19 @@ Codex 桌面端登录结果：<成功 / 失败>
 <YOUR_ERROR_MESSAGE>
 <YOUR_SCREENSHOT_REDACTED>
 ```
+
+## 安全提醒
+
+不要公开这些文件或内容：
+
+- `%USERPROFILE%\.codex\auth.json`
+- `%USERPROFILE%\.codex\.env`
+- API key、token、设备码、Cookie；
+- 代理订阅链接、代理节点、代理服务商后台链接；
+- 真实邮箱、账号 ID、付款信息；
+- 未脱敏的日志、截图或私人 URL。
+
+`%USERPROFILE%\.codex\config.toml` 也需要谨慎处理。如果其中包含中转 URL、token、代理地址、账号相关配置或其他私有服务地址，不要原样公开。
 
 ## 参考资料与相关案例
 
